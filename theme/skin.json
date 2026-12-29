@@ -1,0 +1,13 @@
+{
+  "name": "Klubnika Forest",
+  "version": "1.2.0",
+  "author": "MAX",
+  "description": "Объёмный ночной low-poly лес в духе Mike Klubnika: идёшь по тропе, по обе стороны — игры из твоей библиотеки. Впереди — синий свет, сзади — пустошь, красная лампа и медведь, который ест пройденные игры. Клик по игре — запуск, S — обернуться, ПКМ — осмотреться, Tab — обычный Steam, ~ — вернуться в лес.",
+  "Patches": [
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "webkit/main.css",
+      "TargetJs": "webkit/main.js"
+    }
+  ]
+}

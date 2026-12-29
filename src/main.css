@@ -1,0 +1,261 @@
+/* ============================================================
+   KLUBNIKA FOREST — тема для Millennium (Steam)
+   Объёмный ночной лес (WebGL): идёшь по тропе, по бокам — игры.
+   ============================================================ */
+
+#kl-forest {
+  --kl-ink: #d6c3a1;
+  --kl-dim: rgba(214, 195, 161, 0.55);
+  --kl-blood: #c2371a;
+  --kl-bone: #ecdcbd;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  background: #050808;
+  color: var(--kl-ink);
+  font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  opacity: 1;
+  transition: opacity 0.45s ease, visibility 0s linear 0s;
+}
+#kl-forest.kl-boot { opacity: 0; }
+#kl-forest.kl-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s ease, visibility 0s linear 0.45s;
+}
+#kl-forest *, #kl-forest *::before, #kl-forest *::after { box-sizing: border-box; }
+
+/* ---------- 3D-сцена ---------- */
+#kl-forest .kl-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  background: #060a0b;
+}
+#kl-forest .kl-grain {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.82'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='saturate'%20values='0'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'%20opacity='0.8'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: kl-grain 0.55s steps(1) infinite;
+}
+#kl-forest .kl-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.36) 0px,
+    rgba(0, 0, 0, 0.36) 1px,
+    rgba(0, 0, 0, 0) 1px,
+    rgba(0, 0, 0, 0) 3px
+  );
+  opacity: 0.75;
+}
+#kl-forest .kl-scan::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 140px;
+  background: linear-gradient(to bottom, rgba(230, 220, 190, 0), rgba(230, 220, 190, 0.05), rgba(230, 220, 190, 0));
+  animation: kl-roll 9s linear infinite;
+}
+#kl-forest .kl-vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(ellipse 80% 82% at 50% 46%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.54) 78%, rgba(0, 0, 0, 0.95) 100%);
+}
+
+/* ---------- HUD ---------- */
+#kl-forest .kl-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 26px 0;
+  pointer-events: none;
+}
+#kl-forest .kl-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.95);
+}
+#kl-forest .kl-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  background: var(--kl-blood);
+  box-shadow: 0 0 12px rgba(194, 55, 26, 0.95);
+  animation: kl-blink 2.6s steps(1) infinite;
+}
+#kl-forest .kl-brand-txt {
+  font: 700 14px/1 "Courier New", monospace;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--kl-bone);
+}
+#kl-forest .kl-brand-sub {
+  font: 400 9px/1 "Courier New", monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--kl-dim);
+  margin-top: 2px;
+}
+#kl-forest .kl-meta {
+  text-align: right;
+  font: 700 10px/1.5 "Courier New", monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kl-dim);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.95);
+}
+#kl-forest .kl-meta b { color: var(--kl-bone); font-weight: 700; }
+
+/* ---------- низ ---------- */
+#kl-forest .kl-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 18px;
+  pointer-events: none;
+}
+#kl-forest .kl-pick {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 86vw;
+  min-height: 20px;
+  padding: 5px 12px;
+  background: rgba(8, 6, 4, 0.7);
+  border: 1px solid rgba(194, 55, 26, 0);
+  font: 700 13px/1.3 "Courier New", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kl-bone);
+  text-shadow: 0 0 10px #000;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+#kl-forest .kl-pick.kl-on {
+  opacity: 1;
+  transform: translateY(0);
+  border-color: rgba(194, 55, 26, 0.6);
+}
+#kl-forest .kl-pick-arrow { color: var(--kl-blood); }
+#kl-forest .kl-pick-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#kl-forest .kl-pick-go { color: var(--kl-blood); font-size: 10px; letter-spacing: 0.18em; white-space: nowrap; }
+#kl-forest .kl-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  font: 400 10px/1.2 "Courier New", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(214, 195, 161, 0.55);
+  text-shadow: 0 0 8px #000;
+}
+#kl-forest .kl-keys > span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+#kl-forest .kl-key {
+  display: inline-block;
+  padding: 3px 6px 2px;
+  border: 1px solid rgba(214, 195, 161, 0.32);
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(236, 220, 189, 0.88);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+#kl-forest .kl-key.kl-clickable {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+#kl-forest .kl-key.kl-clickable:hover {
+  border-color: var(--kl-blood);
+  color: #fff;
+  background: rgba(194, 55, 26, 0.2);
+}
+
+/* ---------- кнопка возврата в лес (когда сцена скрыта) ---------- */
+#kl-return {
+  position: fixed;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  z-index: 2147482500;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 4px;
+  background: rgba(7, 9, 8, 0.86);
+  border: 1px solid rgba(196, 186, 158, 0.24);
+  color: #cfc8b6;
+  font: 700 9px/1 "Courier New", "Liberation Mono", monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+#kl-return.kl-on { opacity: 0.72; pointer-events: auto; }
+#kl-return:hover { opacity: 1; border-color: #c2371a; color: #fff; }
+#kl-return .kl-dot {
+  width: 6px;
+  height: 6px;
+  background: #c2371a;
+  box-shadow: 0 0 8px rgba(194, 55, 26, 0.9);
+}
+
+/* ---------- анимации ---------- */
+@keyframes kl-grain {
+  0%   { transform: translate3d(0, 0, 0); }
+  20%  { transform: translate3d(-3%, 2%, 0); }
+  40%  { transform: translate3d(2%, -3%, 0); }
+  60%  { transform: translate3d(-2%, -2%, 0); }
+  80%  { transform: translate3d(3%, 1%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes kl-roll {
+  from { top: -160px; }
+  to   { top: 100%; }
+}
+@keyframes kl-blink {
+  0%, 58%   { opacity: 1; }
+  59%, 100% { opacity: 0.22; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #kl-forest .kl-grain,
+  #kl-forest .kl-scan::after { animation: none; }
+}
